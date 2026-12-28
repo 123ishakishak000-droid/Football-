@@ -1,0 +1,14 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          printf 'include $(DEVKITXENON)/rules\nall:\n\txenon-gcc -O2 $(MACHDEP) -I$(DEVKITXENON)/usr/include main.c -o game.elf -L$(DEVKITXENON)/usr/lib -T $(DEVKITXENON)/app.lds -lxenon -lm\n\txenon-objcopy -O elf32-powerpc --adjust-vma 0x80000000 game.elf xenon.elf\n' > Makefile
+          docker run -v $PWD:/app -w /app free60/libxenon:latest make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game
+          path: xenon.elf
